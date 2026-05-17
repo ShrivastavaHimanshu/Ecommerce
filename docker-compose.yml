@@ -1,0 +1,43 @@
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_DB: himanshudb
+      POSTGRES_USER: himanshudb
+      POSTGRES_PASSWORD: Hshri007
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # ← persists data
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data  # ← persists cache
+
+  app:
+    build: .
+    container_name: ecommerce-app
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/himanshudb
+      DB_USERNAME: himanshudb
+      DB_PASSWORD: Hshri007
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  postgres_data:  # ← named volume for postgres
+  redis_data:     # ← named volume for redis
